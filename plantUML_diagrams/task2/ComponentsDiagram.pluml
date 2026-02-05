@@ -1,0 +1,18 @@
+plantuml
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram - Device Management Service
+
+Container(device_mgmt, "Device Management Service", "Go", "Управление устройствами")
+
+Component(api, "API Layer", "Go Echo / Gin", "Входная точка HTTP")
+Component(service, "Business Logic", "Go", "Обработка команд, валидация")
+Component(repo, "Repository", "PostgreSQL", "CRUD операции")
+Component(mqtt_client, "MQTT Client", "Paho", "Взаимодействие с устройствами")
+
+Rel(api, service, "Вызов бизнес-логики", "HTTP")
+Rel(service, repo, "Чтение/запись данных", "SQL")
+Rel(service, mqtt_client, "Отправка команд устройству", "MQTT")
+
+@enduml

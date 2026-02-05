@@ -1,0 +1,76 @@
+lantuml
+@startuml
+entity User {
+  * id : int
+  --
+  * email : varchar(255)
+  * name : varchar(255)
+  phone : varchar(20)
+  created_at : datetime
+  updated_at : datetime
+}
+
+entity House {
+  * id : int
+  --
+  * address : text
+  * user_id : int
+  created_at : datetime
+  updated_at : datetime
+}
+
+entity Device {
+  * id : int
+  --
+  * serial_number : varchar(255)
+  * type_id : int
+  * house_id : int
+  status : varchar(50)
+  last_seen : datetime
+  created_at : datetime
+  updated_at : datetime
+}
+
+entity DeviceType {
+  * id : int
+  --
+  * name : varchar(255)
+  description : text
+  protocol : varchar(50)
+}
+
+entity TelemetryData {
+  * id : int
+  --
+  * device_id : int
+  * metric_type : varchar(100)
+  * value : jsonb
+  * timestamp : datetime
+}
+
+entity Scenario {
+  * id : int
+  --
+  * name : varchar(255)
+  description : text
+  * user_id : int
+  created_at : datetime
+}
+
+entity Action {
+  * id : int
+  --
+  * scenario_id : int
+  * device_id : int
+  * command : varchar(255)
+  params : jsonb
+}
+
+User ||--o{ House : owns
+House ||--o{ Device : contains
+Device }o--|| DeviceType : has_type
+Device ||--o{ TelemetryData : generates
+User ||--o{ Scenario : creates
+Scenario ||--o{ Action : contains
+Action }o--|| Device : affects_device
+@enduml

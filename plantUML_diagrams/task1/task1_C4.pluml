@@ -1,0 +1,19 @@
+plantuml
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title System Context Diagram for "Тёплый дом"
+
+Person(user, "Пользователь", "Владелец умного дома")
+System(monolith_app, "Монолитное приложение 'Тёплый дом'", "Управление отоплением, мониторинг температуры")
+SystemDb(db, "PostgreSQL", "Хранение данных о пользователях, устройствах и температуре")
+
+System_Ext(sensor, "Датчик температуры", "Отправляет данные о температуре")
+System_Ext(heater, "Модуль управления отоплением", "Принимает команды на включение/выключение")
+
+Rel(user, monolith_app, "Использует веб-интерфейс для управления", "HTTPS")
+Rel(monolith_app, db, "Читает/пишет данные", "JDBC")
+Rel(monolith_app, sensor, "Опрос температуры", "HTTP/Go")
+Rel(monolith_app, heater, "Управление отоплением", "HTTP/Go")
+
+@enduml
