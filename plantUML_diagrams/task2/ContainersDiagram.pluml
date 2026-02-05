@@ -1,0 +1,36 @@
+plantuml
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container Diagram for "Тёплый дом" - To-Be Architecture
+
+Person(user, "Пользователь", "Владелец умного дома")
+System_Boundary(boundary, "Тёплый дом") {
+  Container(gateway, "API Gateway", "Traefik / Kong", "Единая точка входа")
+  Container(web_ui, "Web UI", "React / Vue", "Интерфейс пользователя")
+  Container(identity, "Identity Service", "Go / PostgreSQL", "Управление аккаунтами")
+  Container(device_mgmt, "Device Management", "Go / PostgreSQL", "Управление устройствами")
+  Container(heating, "Heating Control", "Go / Redis", "Управление отоплением")
+  Container(telemetry, "Telemetry Service", "Go / TimescaleDB", "Сбор метрик")
+  Container(notification, "Notification Service", "Go / SMTP", "Уведомления")
+  Container(rules, "Rules Engine", "Go / Kafka", "Сценарии")
+  Container(integration_hub, "Integration Hub", "Go / REST", "Партнёрские интеграции")
+}
+
+System_Ext(sensor, "Датчик температуры", "MQTT / HTTP")
+System_Ext(heater, "Устройство отопления", "MQTT")
+System_Ext(partner_device, "Партнёрское устройство", "REST / CoAP")
+
+Rel(user, web_ui, "Использует", "HTTPS")
+Rel(web_ui, gateway, "Запрашивает", "HTTPS")
+Rel(gateway, identity, "Аутентификация", "gRPC")
+Rel(gateway, device_mgmt, "Управление устройствами", "gRPC")
+Rel(gateway, heating, "Управление отоплением", "gRPC")
+Rel(device_mgmt, integration_hub, "Подключение партнёров", "REST")
+Rel(telemetry, sensor, "Получает метрики", "MQTT")
+Rel(heating, heater, "Управление", "MQTT")
+Rel(notification, user, "Отправляет уведомления", "Push / Email")
+Rel(rules, telemetry, "Срабатывает по событию", "Kafka")
+Rel(rules, heating, "Выполняет команду", "gRPC")
+
+@enduml
